@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaGroup SQL Studio v2</title>
+<style>
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-titlebar: #181818;
+    --bg-activity: #181818;
+    --bg-panel: #1f1f1f;
+    --bg-editor: #1e1e1e;
+    --bg-tab-inactive: #181818;
+    --bg-tab-active: #1e1e1e;
+    --bg-input: #2b2b2b;
+    --bg-hover: #2a2d2e;
+    --bg-statusbar: #007acc;
+    --bg-table-head: #252526;
+    --bg-table-stripe: #242424;
+    --border: #2b2b2b;
+    --border-strong: #3c3c3c;
+    --text: #cccccc;
+    --text-bright: #ffffff;
+    --text-muted: #858585;
+    --accent: #007acc;
+    --accent-hover: #1f8ad2;
+    --green: #4ec9b0;
+    --red: #f48771;
+    --badge-bg: #264f78;
+    --badge-text: #9cdcfe;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg-titlebar: #dddddd;
+    --bg-activity: #2c2c2c;
+    --bg-panel: #f3f3f3;
+    --bg-editor: #ffffff;
+    --bg-tab-inactive: #ececec;
+    --bg-tab-active: #ffffff;
+    --bg-input: #ffffff;
+    --bg-hover: #e4e6f1;
+    --bg-statusbar: #007acc;
+    --bg-table-head: #f3f3f3;
+    --bg-table-stripe: #fafafa;
+    --border: #e5e5e5;
+    --border-strong: #cecece;
+    --text: #333333;
+    --text-bright: #111111;
+    --text-muted: #717171;
+    --accent: #0066b8;
+    --accent-hover: #00559b;
+    --green: #098658;
+    --red: #cd3131;
+    --badge-bg: #e1effa;
+    --badge-text: #005a9e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-editor);
+    color: var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+    font-size: 13px;
+}
+
+.titlebar {
+    height: 40px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bg-titlebar);
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+}
+
+.title-left, .title-center, .title-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.win-dots { display: flex; gap: 6px; margin-right: 4px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot.r { background: #ff5f56; }
+.dot.y { background: #ffbd2e; }
+.dot.g { background: #27c93f; }
+
+.app-title { font-weight: 600; color: var(--text-bright); white-space: nowrap; }
+
+.engine-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-weight: 600;
+}
+
+.field-input {
+    height: 27px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    padding: 0 9px;
+    border-radius: 4px;
+    outline: none;
+    font: inherit;
+    font-size: 12px;
+}
+
+.field-input:focus, .slug-box:focus-within { border-color: var(--accent); }
+.name-input { width: 155px; }
+
+.slug-box {
+    height: 27px;
+    display: flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.slug-prefix {
+    padding: 0 3px 0 8px;
+    color: var(--text-muted);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+}
+
+.slug-input {
+    width: 130px;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    padding: 0 8px 0 1px;
+    outline: none;
+}
+
+.btn {
+    height: 27px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 0 11px;
+    background: var(--bg-panel);
+    color: var(--text-bright);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn:hover { background: var(--bg-hover); }
+.btn:disabled { opacity: 0.55; cursor: wait; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.btn-primary:hover { background: var(--accent-hover); }
+
+.share-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.share-bar.active { display: flex; }
+.share-ok { color: var(--green); font-weight: 600; white-space: nowrap; }
+
+.share-url {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    color: var(--text-bright);
+    border-radius: 4px;
+    padding: 0 8px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+.workbench { flex: 1; min-height: 0; display: flex; }
+
+.activity-bar {
+    width: 44px;
+    flex: none;
+    background: var(--bg-activity);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    color: #858585;
+}
+
+.act-group { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+.act-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: #858585;
+    border-radius: 5px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+}
+
+.act-btn:hover, .act-btn.active { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+.act-btn.active { box-shadow: inset 2px 0 0 var(--accent); }
+
+.panes { flex: 1; min-width: 0; display: flex; }
+
+.editor-pane {
+    width: 55%;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-editor);
+}
+
+.resizer { width: 4px; cursor: col-resize; background: var(--border); transition: background 0.15s; }
+.resizer:hover, .resizer.dragging { background: var(--accent); }
+
+.output-pane {
+    flex: 1;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+}
+
+.tabs-bar {
+    height: 35px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-tab-inactive);
+    border-bottom: 1px solid var(--border);
+    padding-right: 10px;
+}
+
+.tab {
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 14px;
+    background: var(--bg-tab-active);
+    color: var(--text-bright);
+    border-right: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.tab-sub { font-size: 11px; color: var(--text-muted); }
+#editor { flex: 1; min-height: 0; width: 100%; }
+#outputContent { flex: 1; overflow: auto; padding: 14px; }
+.hint { color: var(--text-muted); line-height: 1.6; }
+
+.error, .success {
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.error { color: var(--red); border: 1px solid var(--red); background: rgba(244, 135, 113, 0.08); }
+.success { color: var(--green); border: 1px solid var(--green); background: rgba(78, 201, 176, 0.08); }
+.meta { font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; }
+
+.table-wrapper {
+    overflow: auto;
+    margin-bottom: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--bg-editor); }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); white-space: pre-wrap; }
+th { background: var(--bg-table-head); color: var(--text-bright); font-weight: 600; position: sticky; top: 0; }
+tr:nth-child(even) td { background: var(--bg-table-stripe); }
+
+.statusbar {
+    height: 24px;
+    flex: none;
+    background: var(--bg-statusbar);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 11.5px;
+    user-select: none;
+}
+
+.status-left, .status-right { display: flex; align-items: center; gap: 14px; }
+
+@media (max-width: 820px) {
+    .titlebar { height: auto; padding: 8px 10px; flex-wrap: wrap; }
+    .win-dots, .engine-pill, .activity-bar, .resizer { display: none; }
+    .panes { flex-direction: column; }
+    .editor-pane, .output-pane { width: 100% !important; height: 50%; }
+    .editor-pane { border-bottom: 1px solid var(--border); }
+    .name-input { width: 115px; }
+    .slug-input { width: 95px; }
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+</head>
+<body>
+
+<header class="titlebar">
+    <div class="title-left">
+        <div class="win-dots">
+            <span class="dot r"></span>
+            <span class="dot y"></span>
+            <span class="dot g"></span>
+        </div>
+        <span class="app-title">NovaGroup SQL</span>
+        <span class="engine-pill">TiDB / MySQL</span>
+    </div>
+
+    <div class="title-center">
+        <input id="projectName" class="field-input name-input" value="" maxlength="120" placeholder="Loyiha nomi" aria-label="Loyiha nomi">
+        <div class="slug-box" title="Ulashish havolasi nomi">
+            <span class="slug-prefix">/p/</span>
+            <input id="projectSlug" class="slug-input" value="" maxlength="80" placeholder="link-nomi" aria-label="Link nomi">
+        </div>
+    </div>
+
+    <div class="title-right">
+        <button class="btn" id="themeBtn" type="button" title="Dark / Light rejim">☀ Light</button>
+        <button class="btn" id="newBtn" type="button" title="Yangidan boshlash">+ Yangi</button>
+        <button class="btn" id="saveBtn" type="button">Saqlash</button>
+        <button class="btn btn-primary" id="runBtn" type="button">▶ Run</button>
+    </div>
+</header>
+
+<div class="share-bar" id="shareBar">
+    <span class="share-ok">✓ Saqlandi:</span>
+    <input id="shareUrlInput" class="share-url" readonly aria-label="Ulashish havolasi">
+    <button class="btn" id="copyBtn" type="button">Nusxalash</button>
+</div>
+
+<div class="workbench">
+    <aside class="activity-bar">
+        <div class="act-group">
+            <button class="act-btn active" type="button" title="SQL Editor">{ }</button>
+            <button class="act-btn" id="actNew" type="button" title="Yangidan boshlash">＋</button>
+            <button class="act-btn" id="actSave" type="button" title="Saqlash">💾</button>
+            <button class="act-btn" id="actRun" type="button" title="Bajarish (Ctrl+Enter)">▶</button>
+        </div>
+        <div class="act-group">
+            <button class="act-btn" id="actTheme" type="button" title="Mavzuni almashtirish">◐</button>
+        </div>
+    </aside>
+
+    <div class="panes" id="panes">
+        <section class="editor-pane" id="editorPane">
+            <div class="tabs-bar">
+                <div class="tab">
+                    <span>📄</span>
+                    <span id="tabFileName">queries.sql</span>
+                </div>
+                <span class="tab-sub">Ctrl + Enter</span>
+            </div>
+            <div id="editor"></div>
+        </section>
+
+        <div class="resizer" id="resizer" title="O'lchamni o'zgartirish"></div>
+
+        <section class="output-pane">
+            <div class="tabs-bar">
+                <div class="tab">
+                    <span>⎙</span>
+                    <span>NATIJA / OUTPUT</span>
+                </div>
+                <span class="tab-sub" id="execTime"></span>
+            </div>
+            <div id="outputContent">
+                <div class="hint">SQL so‘rovingizni yozing va <b>Run</b> tugmasini bosing (yoki <b>Ctrl + Enter</b>).</div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<footer class="statusbar">
+    <div class="status-left">
+        <span>⎇ main</span>
+        <span>SQL · TiDB Cloud</span>
+        <span id="statusMsg">Tayyor</span>
+    </div>
+    <div class="status-right">
+        <span id="themeStatus">Dark+</span>
+        <span>UTF-8</span>
+    </div>
+</footer>
+
+<script>
+const API_BASE = (
+    location.hostname.includes("onrender.com") ||
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1"
+) ? "" : "https://muhammadqodir-1104.onrender.com";
+
+let editor;
+let slugEdited = false;
+const defaultCode = `-- SQL so'rovingizni bu yerga yozing\n`;
+const $ = id => document.getElementById(id);
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("sql_studio_theme", theme);
+    $("themeBtn").textContent = theme === "dark" ? "☀ Light" : "🌙 Dark";
+    $("themeStatus").textContent = theme === "dark" ? "Dark+" : "Light+";
+    if (window.monaco && editor) {
+        monaco.editor.setTheme(theme === "dark" ? "vs-dark" : "vs");
+    }
+}
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "dark";
+    applyTheme(current === "dark" ? "light" : "dark");
+}
+
+function makeSlug(text) {
+    return String(text || "")
+        .toLowerCase()
+        .trim()
+        .replace(/o['‘’ʻ]/g, "o")
+        .replace(/g['‘’ʻ]/g, "g")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
+
+function escapeHtml(v) {
+    return String(v ?? "NULL").replace(
+        /[&<>"']/g,
+        c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+    );
+}
+
+function showError(m) {
+    $("outputContent").innerHTML = `<div class="error">${escapeHtml(m)}</div>`;
+    $("statusMsg").textContent = "Xatolik";
+}
+
+function resetWorkspace() {
+    if (editor) {
+        editor.setValue(defaultCode);
+        editor.focus();
+    }
+    $("projectName").value = "";
+    $("projectSlug").value = "";
+    $("tabFileName").textContent = "queries.sql";
+    $("shareBar").classList.remove("active");
+    $("shareUrlInput").value = "";
+    $("execTime").textContent = "";
+    $("outputContent").innerHTML = '<div class="hint">SQL so‘rovingizni yozing va <b>Run</b> tugmasini bosing (yoki <b>Ctrl + Enter</b>).</div>';
+    $("statusMsg").textContent = "Yangi loyiha";
+    slugEdited = false;
+    if (location.protocol !== "about:" && location.pathname !== "/") {
+        history.replaceState({}, "", "/");
+    }
+}
+
+async function readJson(r) {
+    const t = await r.text();
+    let d;
+    try {
+        d = JSON.parse(t);
+    } catch {
+        throw Error(`Server JSON qaytarmadi (HTTP ${r.status}). ${t.slice(0, 220)}`);
+    }
+    if (!r.ok) throw Error(d.detail || d.message || `HTTP ${r.status}`);
+    return d;
+}
+
+$("projectName").addEventListener("input", () => {
+    const val = $("projectName").value;
+    if (!slugEdited) $("projectSlug").value = makeSlug(val);
+    $("tabFileName").textContent = (makeSlug(val) || "queries") + ".sql";
+});
+
+$("projectSlug").addEventListener("input", () => { slugEdited = true; });
+
+async function runQuery() {
+    if (!editor) return;
+    const b = $("runBtn");
+    const o = $("outputContent");
+
+    b.disabled = true;
+    b.textContent = "Bajarilmoqda...";
+    $("execTime").textContent = "";
+    $("statusMsg").textContent = "So‘rov bajarilmoqda...";
+    o.innerHTML = '<div class="hint">So‘rov bajarilmoqda...</div>';
+
+    try {
+        const r = await fetch(`${API_BASE}/run`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: editor.getValue() })
+        });
+        const d = await readJson(r);
+
+        $("execTime").textContent = `${d.time_ms ?? 0} ms`;
+        if (d.status === "error") { showError(d.message || "SQL xatosi"); return; }
+
+        if (!d.tables?.length) {
+            o.innerHTML = `<div class="success">So‘rov muvaffaqiyatli bajarildi. O‘zgargan qatorlar: ${Number(d.affected_rows || 0)}</div>`;
+            $("statusMsg").textContent = "Bajarildi";
+            return;
+        }
+
+        let h = `<div class="meta">${d.tables.length} ta natija jadvali</div>`;
+        for (const t of d.tables) {
+            const cs = t.columns || [];
+            h += `<div class="table-wrapper"><table><thead><tr>` + cs.map(c => `<th>${escapeHtml(c)}</th>`).join("") + `</tr></thead><tbody>`;
+            if (!t.rows?.length) {
+                h += `<tr><td colspan="${Math.max(cs.length, 1)}" class="hint">Ma’lumot yo‘q (0 qator)</td></tr>`;
+            } else {
+                for (const row of t.rows) {
+                    h += "<tr>" + cs.map(c => `<td>${escapeHtml(row[c])}</td>`).join("") + "</tr>";
+                }
+            }
+            h += `</tbody></table></div>`;
+        }
+        o.innerHTML = h;
+        $("statusMsg").textContent = `Tayyor (${d.time_ms ?? 0} ms)`;
+    } catch (e) {
+        showError(`Server yoki so‘rov xatosi: ${e.message}`);
+    } finally {
+        b.disabled = false;
+        b.textContent = "▶ Run";
+    }
+}
+
+async function saveProject() {
+    if (!editor) return;
+    const btn = $("saveBtn");
+    btn.disabled = true;
+    btn.textContent = "Saqlanmoqda...";
+
+    try {
+        const name = $("projectName").value.trim();
+        const rawSlug = $("projectSlug").value.trim();
+        const slug = makeSlug(rawSlug || name);
+
+        if (!name) throw Error("Loyiha nomini kiriting!");
+        if (!slug) throw Error("Link nomini kiriting (lotin harflari, raqam va -).");
+
+        $("projectSlug").value = slug;
+        slugEdited = true;
+
+        const response = await fetch(`${API_BASE}/save`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, slug, query: editor.getValue() })
+        });
+        const data = await readJson(response);
+        if (data.status !== "success") throw Error("Saqlash amalga oshmadi");
+
+        const link = new URL(data.url, location.origin);
+        $("shareUrlInput").value = link.href;
+        $("shareBar").classList.add("active");
+        if (location.protocol !== "about:") history.replaceState({}, "", link.pathname);
+
+        btn.textContent = "Saqlandi ✓";
+        $("statusMsg").textContent = "Saqlandi";
+    } catch (error) {
+        showError(error.message);
+        btn.textContent = "Saqlash";
+    } finally {
+        btn.disabled = false;
+        if (btn.textContent === "Saqlandi ✓") {
+            setTimeout(() => { btn.textContent = "Saqlash"; }, 2000);
+        }
+    }
+}
+
+async function copyShareUrl() {
+    const i = $("shareUrlInput");
+    try { await navigator.clipboard.writeText(i.value); }
+    catch { i.select(); document.execCommand("copy"); }
+    $("copyBtn").textContent = "Nusxalandi ✓";
+    setTimeout(() => { $("copyBtn").textContent = "Nusxalash"; }, 1600);
+}
+
+async function loadProject() {
+    const match = location.pathname.match(/^\/p\/([^/]+)/);
+    if (!match) return;
+    const slug = decodeURIComponent(match[1]);
+
+    try {
+        const response = await fetch(`${API_BASE}/api/projects/${encodeURIComponent(slug)}`);
+        const data = await readJson(response);
+        editor.setValue(data.query);
+        $("projectName").value = data.name;
+        $("projectSlug").value = data.slug;
+        $("tabFileName").textContent = data.slug + ".sql";
+        slugEdited = true;
+        $("shareUrlInput").value = location.href;
+        $("shareBar").classList.add("active");
+    } catch (error) {
+        showError("Loyiha ochilmadi: " + error.message);
+    }
+}
+
+(() => {
+    const resizer = $("resizer");
+    const editorPane = $("editorPane");
+    const panes = $("panes");
+    let dragging = false;
+
+    resizer.addEventListener("mousedown", () => {
+        dragging = true;
+        resizer.classList.add("dragging");
+        document.body.style.cursor = "col-resize";
+    });
+    window.addEventListener("mousemove", e => {
+        if (!dragging) return;
+        const rect = panes.getBoundingClientRect();
+        const pct = ((e.clientX - rect.left) / rect.width) * 100;
+        if (pct > 25 && pct < 78) editorPane.style.width = pct + "%";
+    });
+    window.addEventListener("mouseup", () => {
+        if (!dragging) return;
+        dragging = false;
+        resizer.classList.remove("dragging");
+        document.body.style.cursor = "";
+    });
+})();
+
+$("themeBtn").addEventListener("click", toggleTheme);
+$("actTheme").addEventListener("click", toggleTheme);
+$("newBtn").addEventListener("click", resetWorkspace);
+$("actNew").addEventListener("click", resetWorkspace);
+$("runBtn").addEventListener("click", runQuery);
+$("actRun").addEventListener("click", runQuery);
+$("saveBtn").addEventListener("click", saveProject);
+$("actSave").addEventListener("click", saveProject);
+$("copyBtn").addEventListener("click", copyShareUrl);
+
+applyTheme(localStorage.getItem("sql_studio_theme") || "dark");
+
+require.config({
+    paths: { vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs" }
+});
+
+require(
+    ["vs/editor/editor.main"],
+    async function () {
+        const savedTheme = localStorage.getItem("sql_studio_theme") || "dark";
+        editor = monaco.editor.create($("editor"), {
+            value: defaultCode,
+            language: "sql",
+            theme: savedTheme === "dark" ? "vs-dark" : "vs",
+            fontSize: 14,
+            automaticLayout: true,
+            minimap: { enabled: false },
+            padding: { top: 12 },
+            scrollBeyondLastLine: false
+        });
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, runQuery);
+        await loadProject();
+    },
+    function (err) {
+        showError("Monaco Editor yuklanmadi. Internet aloqasini tekshiring.");
+        console.error(err);
+    }
+);
+</script>
+</body>
+</html>
